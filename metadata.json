@@ -1,0 +1,6 @@
+{
+  "name": "TeamMail",
+  "description": "Professional team email management workspace for sending via Resend or SMTP, reading IMAP inboxes, and drafting with Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
