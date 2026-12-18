@@ -33,12 +33,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-from fastapi.middleware.cors import CORSMiddleware
+
 
 _settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_settings.allowed_origins,
+    allow_origin_regex=r"https://.*\.run\.app",
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
