@@ -1,5 +1,6 @@
 import type {
   AuthStatusResponse,
+  CancelScheduledEmailResponse,
   DraftPayload,
   DraftResponse,
   EmailListResponse,
@@ -8,6 +9,9 @@ import type {
   InboxListResponse,
   InboxMessageDetail,
   LoginResponse,
+  ScheduleEmailPayload,
+  ScheduleEmailResponse,
+  ScheduledEmailListResponse,
   SendEmailPayload,
   SendEmailResponse,
 } from '../types/mail';
@@ -28,9 +32,8 @@ export class ApiError extends Error {
 
 export function normalizeBaseUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim().replace(/\/+$/, '');
-  if (!trimmed) {
-    return DEFAULT_API_BASE_URL;
-  }
+  if (!trimmed) return DEFAULT_API_BASE_URL;
+
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
@@ -51,19 +54,15 @@ async function requestJson<T>(
   baseUrl: string,
   path: string,
   options: {
-    method?: 'GET' | 'POST';
+    method?: 'GET' | 'POST' | 'DELETE';
     token?: string;
     body?: unknown;
     onUnauthorized?: () => void;
   } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) {
-    headers['Content-Type'] = 'application/json';
-  }
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.token) headers.Authorization = `Bearer ${options.token}`;
 
   let response: Response;
   try {
@@ -107,14 +106,20 @@ export function getAuthStatus(baseUrl: string): Promise<AuthStatusResponse> {
   return requestJson<AuthStatusResponse>(baseUrl, '/api/auth/status');
 }
 
-export function setupWorkspacePassword(baseUrl: string, password: string): Promise<LoginResponse> {
+export function setupWorkspacePassword(
+  baseUrl: string,
+  password: string,
+): Promise<LoginResponse> {
   return requestJson<LoginResponse>(baseUrl, '/api/auth/setup', {
     method: 'POST',
     body: { password },
   });
 }
 
-export function loginWorkspace(baseUrl: string, password: string): Promise<LoginResponse> {
+export function loginWorkspace(
+  baseUrl: string,
+  password: string,
+): Promise<LoginResponse> {
   return requestJson<LoginResponse>(baseUrl, '/api/auth/login', {
     method: 'POST',
     body: { password },
@@ -149,6 +154,48 @@ export function sendEmail(
   });
 }
 
+export function scheduleEmail(
+  baseUrl: string,
+  token: string,
+  payload: ScheduleEmailPayload,
+  onUnauthorized: () => void,
+): Promise<ScheduleEmailResponse> {
+  return requestJson<ScheduleEmailResponse>(baseUrl, '/api/emails/schedule', {
+    method: 'POST',
+    token,
+    body: payload,
+    onUnauthorized,
+  });
+}
+
+export function fetchScheduledEmails(
+  baseUrl: string,
+  token: string,
+  onUnauthorized: () => void,
+): Promise<ScheduledEmailListResponse> {
+  return requestJson<ScheduledEmailListResponse>(baseUrl, '/api/emails/scheduled', {
+    token,
+    onUnauthorized,
+  });
+}
+
+export function cancelScheduledEmail(
+  baseUrl: string,
+  token: string,
+  emailId: number,
+  onUnauthorized: () => void,
+): Promise<CancelScheduledEmailResponse> {
+  return requestJson<CancelScheduledEmailResponse>(
+    baseUrl,
+    `/api/emails/scheduled/${emailId}`,
+    {
+      method: 'DELETE',
+      token,
+      onUnauthorized,
+    },
+  );
+}
+
 export function fetchInbox(
   baseUrl: string,
   token: string,
@@ -159,9 +206,8 @@ export function fetchInbox(
     filter: params.filter,
     limit: String(params.limit ?? 30),
   });
-  if (params.search?.trim()) {
-    qs.set('search', params.search.trim());
-  }
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+
   return requestJson<InboxListResponse>(baseUrl, `/api/inbox?${qs.toString()}`, {
     token,
     onUnauthorized,
@@ -212,10 +258,9 @@ export function fetchSentEmails(
   onUnauthorized: () => void,
 ): Promise<EmailListResponse> {
   const qs = new URLSearchParams();
-  if (search.trim()) {
-    qs.set('search', search.trim());
-  }
+  if (search.trim()) qs.set('search', search.trim());
   const suffix = qs.toString() ? `?${qs.toString()}` : '';
+
   return requestJson<EmailListResponse>(baseUrl, `/api/emails/sent${suffix}`, {
     token,
     onUnauthorized,
@@ -230,9 +275,8 @@ export function fetchEmailHistory(
   onUnauthorized: () => void,
 ): Promise<EmailListResponse> {
   const qs = new URLSearchParams({ status: filter });
-  if (search.trim()) {
-    qs.set('search', search.trim());
-  }
+  if (search.trim()) qs.set('search', search.trim());
+
   return requestJson<EmailListResponse>(baseUrl, `/api/emails/history?${qs.toString()}`, {
     token,
     onUnauthorized,
@@ -240,13 +284,11 @@ export function fetchEmailHistory(
 }
 
 export function formatTimestamp(isoString: string): string {
-  if (!isoString) {
-    return '—';
-  }
+  if (!isoString) return '—';
+
   const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) {
-    return isoString;
-  }
+  if (Number.isNaN(date.getTime())) return isoString;
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',

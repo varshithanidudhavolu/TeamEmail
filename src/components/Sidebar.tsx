@@ -1,4 +1,14 @@
-import { BookOpen, Clock, Inbox, LogOut, Mail, PenSquare, Send, X } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarClock,
+  Clock,
+  Inbox,
+  LogOut,
+  Mail,
+  PenSquare,
+  Send,
+  X,
+} from 'lucide-react';
 import type { AuthSession, NavView } from '../types/mail';
 
 interface SidebarProps {
@@ -28,6 +38,7 @@ export function Sidebar({
   }> = [
     { id: 'inbox', label: 'Inbox', icon: Inbox, count: unreadCount },
     { id: 'sent', label: 'Sent Emails', icon: Send },
+    { id: 'scheduled', label: 'Scheduled Emails', icon: CalendarClock },
     { id: 'history', label: 'Email History', icon: Clock },
     { id: 'setup', label: 'Setup & Testing', icon: BookOpen },
   ];
@@ -42,12 +53,13 @@ export function Sidebar({
       <div className="flex items-center justify-between px-5 h-16 border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-blue-700 text-white flex items-center justify-center shrink-0">
-            <Mail className="w-4 h-4" aria-hidden="true" />
+            <Mail className="w-4 h-4" />
           </div>
           <span className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
             TeamMail
           </span>
         </div>
+
         <button
           type="button"
           onClick={onCloseMobile}
@@ -62,21 +74,25 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => handleNavClick('compose')}
-          className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+          className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
             activeView === 'compose'
               ? 'bg-blue-800 text-white shadow-xs'
               : 'bg-blue-700 hover:bg-blue-800 text-white'
           }`}
         >
-          <PenSquare className="w-4 h-4" aria-hidden="true" />
+          <PenSquare className="w-4 h-4" />
           <span>Compose Email</span>
         </button>
       </div>
 
-      <nav aria-label="Primary mailbox navigation" className="flex-1 px-3 space-y-1 overflow-y-auto">
+      <nav
+        aria-label="Primary mailbox navigation"
+        className="flex-1 px-3 space-y-1 overflow-y-auto"
+      >
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeView === item.id;
+
           return (
             <button
               key={item.id}
@@ -90,11 +106,13 @@ export function Sidebar({
             >
               <span className="flex items-center gap-2.5 whitespace-nowrap">
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-700' : 'text-slate-500'}`}
-                  aria-hidden="true"
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive ? 'text-blue-700' : 'text-slate-500'
+                  }`}
                 />
                 <span>{item.label}</span>
               </span>
+
               {typeof item.count === 'number' && item.count > 0 && (
                 <span className="font-mono text-xs tabular-nums text-blue-700 font-semibold">
                   {item.count}
@@ -107,12 +125,18 @@ export function Sidebar({
 
       <div className="p-4 border-t border-slate-200 bg-slate-100 space-y-3 shrink-0">
         <div className="space-y-1">
-          <div className="text-xs font-medium text-slate-900 truncate" title={session.mailboxEmail}>
+          <div
+            className="text-xs font-medium text-slate-900 truncate"
+            title={session.mailboxEmail}
+          >
             {session.mailboxEmail}
           </div>
+
           <div className="flex items-center gap-1.5 text-xs text-slate-500">
             <span className="font-medium text-slate-700">
-              {session.emailProvider === 'resend' ? 'Resend API' : 'SMTP SSL/TLS'}
+              {session.emailProvider === 'resend'
+                ? 'Resend API'
+                : 'SMTP SSL/TLS'}
             </span>
             <span aria-hidden="true">·</span>
             <span className="truncate">Authorized mailbox</span>
@@ -124,7 +148,7 @@ export function Sidebar({
           onClick={onLogout}
           className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors whitespace-nowrap"
         >
-          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+          <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
         </button>
       </div>

@@ -1,0 +1,13 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "teammail-scheduler",
+  "main": "index.js",
+  "compatibility_date": "2026-12-19",
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "vars": {
+    "TEAMMAIL_API_URL": "http://127.0.0.1:8000"
+  }
+}

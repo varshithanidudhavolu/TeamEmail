@@ -1,6 +1,20 @@
-export type NavView = 'inbox' | 'compose' | 'sent' | 'history' | 'setup';
+export type NavView =
+  | 'inbox'
+  | 'compose'
+  | 'sent'
+  | 'history'
+  | 'scheduled'
+  | 'setup';
+
 export type InboxFilter = 'all' | 'unread' | 'read';
 export type HistoryFilter = 'all' | 'sent' | 'failed';
+
+export type ScheduledEmailStatus =
+  | 'pending'
+  | 'sending'
+  | 'sent'
+  | 'failed'
+  | 'cancelled';
 
 export interface AuthSession {
   token: string;
@@ -67,6 +81,22 @@ export interface EmailLogRecord {
   created_at: string;
 }
 
+export interface ScheduledEmailRecord {
+  id: number;
+  recipient: string;
+  subject: string;
+  purpose: string;
+  body: string;
+  provider: 'resend' | 'smtp';
+  reply_to: string | null;
+  scheduled_at: string;
+  status: ScheduledEmailStatus;
+  provider_message_id: string | null;
+  error_message: string | null;
+  created_at: string;
+  sent_at: string | null;
+}
+
 export interface SendEmailPayload {
   recipient: string;
   purpose: string;
@@ -78,6 +108,27 @@ export interface SendEmailResponse {
   success: boolean;
   record: EmailLogRecord;
   message: string;
+}
+
+export interface ScheduleEmailPayload extends SendEmailPayload {
+  scheduled_at: string;
+}
+
+export interface ScheduleEmailResponse {
+  success: boolean;
+  message: string;
+  record: ScheduledEmailRecord;
+}
+
+export interface ScheduledEmailListResponse {
+  items: ScheduledEmailRecord[];
+  count: number;
+}
+
+export interface CancelScheduledEmailResponse {
+  success: boolean;
+  message: string;
+  email_id: number;
 }
 
 export interface DraftPayload {

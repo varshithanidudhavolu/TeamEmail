@@ -1,28 +1,40 @@
 import { useCallback, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { ComposeView, type ComposePrefill } from './components/ComposeView';
+import {
+  ComposeView,
+  type ComposePrefill,
+} from './components/ComposeView';
 import { InboxView } from './components/InboxView';
 import { LoginScreen } from './components/LoginScreen';
+import { ScheduledEmailsView } from './components/ScheduledEmailsView';
 import { SentAndHistoryView } from './components/SentAndHistoryView';
 import { SetupGuideView } from './components/SetupGuideView';
 import { Sidebar } from './components/Sidebar';
 import { DEFAULT_API_BASE_URL } from './lib/api';
-import type { AuthSession, EmailLogRecord, NavView } from './types/mail';
+import type {
+  AuthSession,
+  EmailLogRecord,
+  NavView,
+} from './types/mail';
 
 const VIEW_LABELS: Record<NavView, string> = {
   inbox: 'Inbox',
   compose: 'Compose Email',
   sent: 'Sent Emails',
   history: 'Email History',
+  scheduled: 'Scheduled Emails',
   setup: 'Setup & Testing',
 };
 
 export default function App() {
-  const [apiBaseUrl, setApiBaseUrl] = useState<string>(DEFAULT_API_BASE_URL);
+  const [apiBaseUrl, setApiBaseUrl] = useState<string>(
+    DEFAULT_API_BASE_URL,
+  );
   const [session, setSession] = useState<AuthSession | null>(null);
   const [activeView, setActiveView] = useState<NavView>('inbox');
   const [unreadCount, setUnreadCount] = useState<number>(0);
-  const [composePrefill, setComposePrefill] = useState<ComposePrefill | null>(null);
+  const [composePrefill, setComposePrefill] =
+    useState<ComposePrefill | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleUnauthorized = useCallback(() => {
@@ -36,18 +48,24 @@ export default function App() {
     setActiveView('inbox');
   }, []);
 
-  const handleOpenComposeWithPrefill = useCallback((prefill: ComposePrefill) => {
-    setComposePrefill(prefill);
-    setActiveView('compose');
-  }, []);
+  const handleOpenComposeWithPrefill = useCallback(
+    (prefill: ComposePrefill) => {
+      setComposePrefill(prefill);
+      setActiveView('compose');
+    },
+    [],
+  );
 
   const handleConsumePrefill = useCallback(() => {
     setComposePrefill(null);
   }, []);
 
-  const handleEmailAttempted = useCallback((_record: EmailLogRecord) => {
-    // History and Sent views query SQLite when opened.
-  }, []);
+  const handleEmailAttempted = useCallback(
+    (_record: EmailLogRecord) => {
+      // Sent and History views query SQLite when opened.
+    },
+    [],
+  );
 
   if (!session) {
     return (
@@ -75,7 +93,6 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Bar Contract: Breadcrumb on left, concise single-line context on right */}
         <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-8 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -86,9 +103,14 @@ export default function App() {
             >
               <Menu className="w-5 h-5" />
             </button>
+
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="text-slate-400 whitespace-nowrap">Mailbox</span>
-              <span className="text-slate-300" aria-hidden="true">/</span>
+              <span className="text-slate-400 whitespace-nowrap">
+                Mailbox
+              </span>
+              <span className="text-slate-300" aria-hidden="true">
+                /
+              </span>
               <h1 className="font-display font-semibold text-slate-900 truncate">
                 {VIEW_LABELS[activeView]}
               </h1>
@@ -99,6 +121,7 @@ export default function App() {
             <span className="hidden sm:inline text-xs font-mono text-slate-500 truncate max-w-[240px]">
               {session.mailboxEmail}
             </span>
+
             {activeView !== 'compose' && (
               <button
                 type="button"
@@ -155,6 +178,15 @@ export default function App() {
               onUnauthorized={handleUnauthorized}
               onComposeNew={() => setActiveView('compose')}
               onReuseEmail={handleOpenComposeWithPrefill}
+            />
+          )}
+
+          {activeView === 'scheduled' && (
+            <ScheduledEmailsView
+              apiBaseUrl={apiBaseUrl}
+              token={session.token}
+              onUnauthorized={handleUnauthorized}
+              onComposeNew={() => setActiveView('compose')}
             />
           )}
 
