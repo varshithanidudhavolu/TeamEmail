@@ -11,4 +11,7 @@ backend/.env
 backend/*.db*
 backend/__pycache__/
 .venv/
-
+.dev.vars
+cloudflare-worker/.dev.vars
+cloudflare-worker/.wrangler/
+.wrangler/
