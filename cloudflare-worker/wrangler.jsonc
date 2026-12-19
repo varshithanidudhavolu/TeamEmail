@@ -1,13 +1,28 @@
-
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "teammail-scheduler",
   "main": "index.js",
-  "compatibility_date": "2026-12-19",
+  "compatibility_date": "2025-01-01",
   "triggers": {
     "crons": ["* * * * *"]
   },
   "vars": {
-    "TEAMMAIL_API_URL": "http://127.0.0.1:8000"
+    "TEAMMAIL_API_URL": "https://teamemail.onrender.com"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "issue_detection": {
+      "enabled": false
+    }
   }
 }
