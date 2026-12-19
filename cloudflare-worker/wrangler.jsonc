@@ -1,5 +1,5 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
+  
   "name": "teammail-scheduler",
   "main": "index.js",
   "compatibility_date": "2025-01-01",
@@ -20,9 +20,6 @@
       "enabled": false,
       "head_sampling_rate": 1,
       "persist": true
-    },
-    "issue_detection": {
-      "enabled": false
     }
   }
 }
